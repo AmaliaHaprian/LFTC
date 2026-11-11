@@ -17,7 +17,7 @@ def classify(token):
         return "OTHER"
 
 def process_token(token, pif):
-    if token[1] == "STRING":
+    if token[0] =='STRING':
         position = main.get_symbol_position(token[1])
         pif.append(("STRING", position))
     elif token[1] in KEYWORDS or token[1] in OPERATORS or token[1] in SEPARATORS:
@@ -62,17 +62,21 @@ def tokenize_line(line):
             pos +=1
     return tokens
 
-if __name__ ==  "__main__":
+def scan():
     pif = []
     with open("program1.txt") as f:
         line = f.readline()
         while line:
             tokens = tokenize_line(line)
             for token in tokens:
-                print(token)
+                # print(token)
                 process_token(token, pif)
             line = f.readline()
 
+    return pif, main.st
+
+if __name__ ==  "__main__":
+    pif, st = scan()
     print("PIF:")
     for entry in pif:
         print(entry)
