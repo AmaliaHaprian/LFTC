@@ -2,8 +2,8 @@ import re
 from fa import is_identifier, is_integer_constant, is_real_constant
 import main as main
 
-KEYWORDS = {"if", "input", "output", "distance", "point", "line", "triangle", "rectangle", "circle", "end if", "end for", "translate", "by", "rotate", "scale", "area", "perimeter", "else"}
-OPERATORS = {"+", "-", "*", "/", "=", "==", "and", "or", "<=", "<", ">=", ">"}
+KEYWORDS = {"IF", "INPUT", "OUTPUT", "DISTANCE", "POINT", "LINE", "TRIANGLE", "RECTANGLE", "CIRCLE", "END_IF", "END_FOR", "TRANSLATE", "BY", "ROTATE", "SCALE", "AREA", "PERIMETER", "ELSE", "->"}
+OPERATORS = {"+", "-", "*", "/", "=", "==", "AND", "OR", "<=", "<", ">=", ">"}
 SEPARATORS = {"(", ")", ",", ";", "[", "]"}
 
 def classify(token):
@@ -36,7 +36,7 @@ TOKEN_PATTERN = re.compile(
     # r'|(?P<INTEGER>-?[0-9]+)'
     r'|(?P<OPERATOR>==|<=|>=|->|[+*/=<>])'
     r'|(?P<SEPARATOR>[(),;\[\]])'
-    r'|(?P<KEYWORD>\b(?:if|for|input|output|distance|point|line|triangle|rectangle|circle|area|perimeter|translate|scale|rotate|by|else|->)\b)'
+    r'|(?P<KEYWORD>\b(?:IF|FOR|INPUT|OUTPUT|DISTANCE|POINT|LINE|TRIANGLE|RECTANGLE|CIRCLE|AREA|PERIMETER|TRANSLATE|SCALE|ROTATE|BY|ELSE|->|END_IF|END_FOR)\b)'
     # r'|(?P<ELSE>-?[a-zA-Z0-9]+)'
     # r'|(?P<ELSE>\S+)'
     r'|(?P<WORD>[^ \t\n+*/=<>(),;\[\]]+)'

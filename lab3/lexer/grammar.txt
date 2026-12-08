@@ -1,0 +1,47 @@
+<program> ::= <statements>
+<statements> ::= <statement> <statements_tail>
+<statements_tail> ::= <statement> <statements_tail> | epsilon
+<statement> ::= <assignment> | <if_statement> | <for_loop> | <input_statement> | <output_statement> | <point_definition> | <line_definition> |<shape_definition> | <transformation_statement>
+<if_statement> ::= IF <condition> <statements> <optional_else> END_IF
+<optional_else> ::= ELSE <statements> | epsilon
+<for_loop> ::= FOR IDENTIFIER IN <shape_collection> <statements> END_FOR
+<input_statement> ::= INPUT IDENTIFIER
+<output_statement> ::= OUTPUT <output_value>
+<output_value> ::= <expression> | STRING
+<transformation_statement> ::= <translate> | <rotate> | <scale>
+<point_definition> ::=  POINT IDENTIFIER = <point>
+<point> ::= ( <numeric_value> , <numeric_value> )
+<numeric_value> ::= INTEGER | REAL
+<line_definition> ::= LINE IDENTIFIER = <point_reference> -> <point_reference>
+<shape_collection> ::= <shape_list> | IDENTIFIER
+<shape_definition> ::= <triangle_definition> | <rectangle_definition> | <circle_definition>
+<shape_list> ::= [ <identifier_list> ]
+<identifier_list> ::= IDENTIFIER <identifier_list_tail>
+<identifier_list_tail> ::= , IDENTIFIER <identifier_list_tail> | epsilon
+<triangle_definition> ::= TRIANGLE IDENTIFIER = <point_reference> <point_reference> <point_reference>
+<point_reference> ::= IDENTIFIER
+<rectangle_definition> ::= RECTANGLE IDENTIFIER = <point_reference> <point_reference> <point_reference> <point_reference>
+<circle_definition> ::= CIRCLE IDENTIFIER = <point_reference> , INTEGER
+<assignment> ::= IDENTIFIER = <expression>
+<function_call> ::= <area_function> | <perimeter_function> | <distance_function>
+<distance_function> ::= DISTANCE  ( <point_reference> , <point_reference> )
+<area_function> ::= AREA ( IDENTIFIER )
+<perimeter_function> ::= PERIMETER  ( IDENTIFIER )
+<translate> ::= TRANSLATE IDENTIFIER BY <point>
+<rotate> ::= ROTATE IDENTIFIER BY <numeric_value>
+<scale> ::= SCALE IDENTIFIER BY <numeric_value>
+<expression> ::= <term> <expression_tail>
+<expression_tail> ::= <add_operator> <term> <expression_tail> | epsilon
+<term> ::= <factor> <term_tail>
+<term_tail> ::= <multiply_operator> <factor> <term_tail> | epsilon
+<factor> ::= <numeric_value> | IDENTIFIER | ( <expression> ) | <function_call>
+<condition> ::= <logical_term> <condition_tail>
+<condition_tail> ::= OR <logical_term> <condition_tail> | epsilon
+<logical_term> ::= <logical_factor> <logical_term_tail>
+<logical_term_tail> ::= AND <logical_factor> <logical_term_tail> | epsilon
+<logical_factor> ::= NOT <logical_factor> | <expression> <comparison_operator> <expression>
+<comparison_operator> ::= == | != | < | > | <= | >=
+<add_operator> ::= + | -
+<multiply_operator> ::= * | /
+<operator> ::= <add_operator> | <multiply_operator>
+<logical_operator> ::= AND | OR
