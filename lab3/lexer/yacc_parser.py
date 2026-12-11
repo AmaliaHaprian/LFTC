@@ -13,6 +13,8 @@ tokens = (
     'IN',
     'INPUT',
     'OUTPUT',
+    'END_IF',
+    'END_FOR',
 
     'POINT',
     'LINE',
@@ -54,6 +56,17 @@ tokens = (
 
 TOKEN_MAPPING = {
     '=': "EQUALS",
+    '==': "EQUAL",
+    '!=': "NOT_EQUAL",
+    '>': "GREATER",
+    '>=': "GREATER_EQUAL",
+    '<': "LESS",
+    '<=': "LESS_EQUAL",
+    '-': "MINUS",
+    '*': "MULTIPLY",
+    'NOT': "NOT",
+    'AND': "AND",
+    'OR': "OR",
     '(': "LPAREN",
     ')': "RPAREN",
     ',': "COMMA",
@@ -91,12 +104,16 @@ def p_program(p):
     productions.append("program -> statements")
 
 def p_statements_one(p):
-    'statements : statement'
-    productions.append("statements -> statement")
+    'statements : statement statements_tail'
+    productions.append("statements -> statement statements_tail")
 
-def p_statements_many(p):
-    'statements : statement statements'
-    productions.append("statements -> statement statements")
+def p_statements_tail_one(p):
+    'statements_tail : statement statements_tail'
+    productions.append("statements_tail -> statement statements_tail")
+
+def p_statements_tail_empty(p):
+    'statements_tail :'
+    productions.append("statements_tail -> epsilon")
 
 def p_statement_assignment(p):
     'statement : assignment'
@@ -107,8 +124,8 @@ def p_statement_if(p):
     productions.append("statement -> if_statement")
 
 def p_if(p):
-    'if_statement : IF condition statements optional_else'
-    productions.append("if_statement -> IF condition statements optional_else")
+    'if_statement : IF condition statements optional_else END_IF'
+    productions.append("if_statement -> IF condition statements optional_else END_IF")
 
 def p_else(p):
     'optional_else : ELSE statements'
@@ -123,8 +140,8 @@ def p_statement_for(p):
     productions.append("statement -> for_loop")
 
 def p_for_loop(p):
-    'for_loop : FOR IDENTIFIER IN shape_collection statements'
-    productions.append("for_loop -> FOR IDENTIFIER IN shape_collection statements")
+    'for_loop : FOR IDENTIFIER IN shape_collection statements END_FOR'
+    productions.append("for_loop -> FOR IDENTIFIER IN shape_collection statements END_FOR")
 
 def p_statement_input(p):
     'statement : input_statement'
@@ -139,8 +156,16 @@ def p_statement_output(p):
     productions.append("statement -> output_statement")
 
 def p_output_statement(p):
-    'output_statement : OUTPUT expression'
-    productions.append("output_statement -> OUTPUT expression")
+    'output_statement : OUTPUT output_value'
+    productions.append("output_statement -> OUTPUT output_value")
+
+def p_output_value_expression(p):
+    'output_value : expression'
+    productions.append("output_value -> expression")
+
+def p_output_value_string(p):
+    'output_value : STRING'
+    productions.append("output_value -> STRING")
 
 def p_statement_point_definition(p):
     'statement : point_definition'
@@ -179,8 +204,8 @@ def p_rectangle_definition(p):
     productions.append("rectangle_definition -> RECTANGLE IDENTIFIER = point_reference point_reference point_reference point_reference")
 
 def p_circle_definition(p):
-    'circle_definition : CIRCLE IDENTIFIER EQUALS point_reference COMMA unsigned_integer'
-    productions.append("statement -> CIRCLE IDENTIFIER = point_reference , unsigned_integer")
+    'circle_definition : CIRCLE IDENTIFIER EQUALS point_reference COMMA INTEGER'
+    productions.append("circle_definition -> CIRCLE IDENTIFIER = point_reference , INTEGER")
 
 def p_statement_transformation(p):
     'statement : transformation_statement'
@@ -200,31 +225,31 @@ def p_transformation_statement_scale(p):
 
 def p_translate(p):
     'translate : TRANSLATE IDENTIFIER BY point'
-    productions.append("statement -> TRANSLATE IDENTIFIER BY point")
+    productions.append("translate -> TRANSLATE IDENTIFIER BY point")
 
 def p_statement_rotate(p):
-    'rotate : ROTATE IDENTIFIER BY number'
-    productions.append("ROTATE -> ROTATE IDENTIFIER BY number")
+    'rotate : ROTATE IDENTIFIER BY numeric_value'
+    productions.append("rotate -> ROTATE IDENTIFIER BY numeric_value")
 
 def p_statement_scale(p):
-    'scale : SCALE IDENTIFIER BY number'
-    productions.append("scale -> SCALE IDENTIFIER BY number")
+    'scale : SCALE IDENTIFIER BY numeric_value'
+    productions.append("scale -> SCALE IDENTIFIER BY numeric_value")
 
 def p_point_definition(p):
     'point_definition : POINT IDENTIFIER EQUALS point'
     productions.append("point_definition -> POINT IDENTIFIER = point")
 
-def p_point_list_one(p):
-    'point_list : point'
-    productions.append("point_list -> point")
-
-def p_point_list_many(p):
-    'point_list : point COMMA point_list'
-    productions.append("point_list -> point , point")
-
 def p_point(p):
-    'point : LPAREN number COMMA number RPAREN'
-    productions.append("point -> ( number , number )")
+    'point : LPAREN numeric_value COMMA numeric_value RPAREN'
+    productions.append("point -> ( numeric_value , numeric_value )")
+
+def p_numeric_value_integer(p):
+    'numeric_value : INTEGER'
+    productions.append("numeric_value -> INTEGER")
+
+def p_numeric_value_real(p):
+    'numeric_value : REAL'
+    productions.append("numeric_value -> REAL")
 
 def p_shape_collection_one(p):
     'shape_collection : shape_list'
@@ -243,12 +268,16 @@ def p_assignment(p):
     productions.append("assignment -> IDENTIFIER = expression")
 
 def p_identifier_list_one(p):
-    'identifier_list : IDENTIFIER'
-    productions.append("identifier_list -> IDENTIFIER")
+    'identifier_list : IDENTIFIER identifier_list_tail'
+    productions.append("identifier_list -> IDENTIFIER identifier_list_tail")
 
-def p_identifier_list_many(p):
-    'identifier_list : IDENTIFIER COMMA identifier_list'
-    productions.append("identifier_list -> IDENTIFIER , identifier_list")
+def p_identifier_list_tail_many(p):
+    'identifier_list_tail : COMMA IDENTIFIER identifier_list_tail'
+    productions.append("identifier_list_tail -> , IDENTIFIER identifier_list_tail")
+
+def p_identifier_list_tail_empty(p):
+    'identifier_list_tail :'
+    productions.append("identifier_list_tail -> epsilon")
 
 def p_point_reference(p):
     'point_reference : IDENTIFIER'
@@ -279,24 +308,32 @@ def p_perimeter_function(p):
     productions.append("perimeter_function -> PERIMETER ( IDENTIFIER )")
 
 def p_expression_one(p):
-    'expression : term'
-    productions.append("expression -> term")
+    'expression : term expression_tail'
+    productions.append("expression -> term expression_tail")
 
-def p_expression_two(p):
-    'expression : expression add_operator term'
-    productions.append("expression -> expression add_operator term")
+def p_expression_tail_one(p):
+    'expression_tail : add_operator term expression_tail'
+    productions.append("expression_tail -> add_operator term expression_tail")
+
+def p_expression_tail_empty(p):
+    'expression_tail :'
+    productions.append("expression_tail -> epsilon")
 
 def p_term_one(p):
-    'term : factor'
-    productions.append("term -> factor")
+    'term : factor term_tail'
+    productions.append("term -> factor term_tail")
 
-def p_term_two(p):
-    'term : term multiply_operator factor'
-    productions.append("term -> term multiply_operator factor")
+def p_term_tail_one(p):
+    'term_tail : multiply_operator factor term_tail'
+    productions.append("term_tail -> multiply_operator factor term_tail")
 
-def p_factor_one(p):
-    'factor : number'
-    productions.append("factor -> number")
+def p_term_tail_empty(p):
+    'term_tail :'
+    productions.append("term_tail -> epsilon")
+
+def p_factor_numeric(p):
+    'factor : numeric_value'
+    productions.append("factor -> numeric_value")
 
 def p_factor_two(p):
     'factor : IDENTIFIER'
@@ -311,20 +348,36 @@ def p_factor_four(p):
     productions.append("factor -> function_call ")
 
 def p_condition_comparison(p):
-    'condition : expression comparison_operator expression'
-    productions.append("condition -> expression comparison_operator expression")
+    'condition : logical_term condition_tail'
+    productions.append("condition -> logical_term condition_tail")
 
-def p_condition_logical(p):
-    'condition : expression logical_operator expression'
-    productions.append("condition -> condition logical_operator condition")
+def p_condition_tail_or(p):
+    'condition_tail : OR logical_term condition_tail'
+    productions.append("condition_tail -> OR logical_term condition_tail")
 
-def p_condition(p):
-    'condition : LPAREN condition RPAREN'
-    productions.append("condition -> ( condition ) ")
+def p_condition_tail_empty(p):
+    'condition_tail :'
+    productions.append("condition_tail -> epsilon")
 
-def p_not_condition(p):
-    'not_condition : NOT condition'
-    productions.append("condition -> NOT condition")
+def p_logical_term(p):
+    'logical_term : logical_factor logical_term_tail'
+    productions.append("logical_term -> logical_factor logical_term_tail")
+
+def p_logical_term_tail_and(p):
+    'logical_term_tail : AND logical_factor logical_term_tail'
+    productions.append("logical_term_tail -> AND logical_factor logical_term_tail")
+
+def p_logical_term_tail_empty(p):
+    'logical_term_tail :'
+    productions.append("logical_term_tail -> epsilon")
+
+def p_logical_factor_not(p):
+    'logical_factor : NOT logical_factor'
+    productions.append("logical_factor -> NOT logical_factor")
+
+def p_logical_factor_comparison(p):
+    'logical_factor : expression comparison_operator expression'
+    productions.append("logical_factor -> expression comparison_operator expression")
 
 # def p_identifier_letter(p):
 #     'identifier : letter'
@@ -373,7 +426,7 @@ def p_comparison_operator(p):
                            | LESS
                            | GREATER_EQUAL
                            | LESS_EQUAL'''
-    productions.append("comparison_operator -> " + p[1])
+    productions.append("comparison_operator -> " + str(p[1]))
 
 def p_logical_operator_and(p):
     'logical_operator : AND'
@@ -383,53 +436,6 @@ def p_logical_operator_or(p):
     'logical_operator : OR'
     productions.append("logical_operator -> OR")
 
-def p_unsigned_integer(p):
-    'unsigned_integer : INTEGER'
-    productions.append("unsigned_integer -> INTEGER")
-
-# def p_unsigned_integer_one(p):
-#     productions.append("unsigned_integer -> non_zero_digit")
-#
-# def p_unsigned_integer_many(p):
-#     productions.append("unsigned_integer -> non_zero_digit digts")
-#
-# def p_letter_or_digit_letter(p):
-#     productions.append("letter_or_digit -> letter")
-#
-# def p_letter_or_digit_digit(p):
-#     productions.append("letter_or_digit -> digit")
-
-def p_number_integer(p):
-    'number : INTEGER'
-    productions.append("number -> INTEGER")
-
-def p_number_real(p):
-    'number : REAL'
-    productions.append("number -> REAL")
-
-# def p_real(p):
-#     productions.append("real -> integer.digits")
-
-# def p_integer(p):
-#     productions.append("integer -> 0")
-#     productions.append("integer -> sign unsigned_integer")
-#     productions.append("integer -> unsigned_integer")
-#
-# def p_sign_plus(p):
-#     productions.append("sign -> +")
-#
-# def p_sign_minus(p):
-#     productions.append("sign -> -")
-#
-# def p_digits_one(p):
-#     productions.append("digits -> digit")
-#
-# def p_digits_many(p):
-#     productions.append("digits -> digits")
-
-def p_statements_empty(p):
-    'statements :'
-    productions.append("statements -> epsilon")
 
 def p_error(p):
     if p:

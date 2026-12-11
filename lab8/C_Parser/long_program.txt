@@ -1,0 +1,58 @@
+INPUT scaleFactor
+INPUT thresholdArea
+
+POINT p1 = (0, 0)
+POINT p2 = (10, 0)
+POINT p3 = (10, 15.5)
+POINT p4 = (0, 15.5)
+POINT center = (25.0, 30.75)
+
+LINE baseEdge = p1 -> p2
+LINE diagonal = p1 -> p3
+
+TRIANGLE tri1 = p1 p2 p3
+RECTANGLE rect1 = p1 p2 p3 p4
+CIRCLE circ1 = center, 12
+
+baseLen = DISTANCE(p1, p2)
+triArea = AREA(tri1)
+rectPerim = PERIMETER(rect1)
+circArea = AREA(circ1)
+totalMetric = (triArea + rectPerim) * 2 - baseLen / 2.5
+
+OUTPUT "Initial geometry metrics computed:"
+OUTPUT totalMetric
+
+IF NOT triArea == 0 AND rectPerim >= 40 OR circArea > thresholdArea
+    TRANSLATE tri1 BY (5, 10)
+    ROTATE rect1 BY 45.0
+    SCALE circ1 BY 2
+    adjustedArea = AREA(tri1) + AREA(rect1)
+    OUTPUT "Transformations applied"
+    OUTPUT adjustedArea
+ELSE
+    TRANSLATE circ1 BY (1.5, 2.5)
+    ROTATE tri1 BY 90
+    SCALE rect1 BY 3
+    OUTPUT "Fallback transformations applied"
+END_IF
+
+FOR shape IN [tri1, rect1, circ1]
+    currentArea = AREA(shape)
+    currentPerim = PERIMETER(shape)
+    ratio = currentArea / (currentPerim + 1)
+
+    IF currentArea < 100
+        SCALE shape BY 2
+        OUTPUT "Scaled small shape"
+    END_IF
+
+    IF currentPerim != 0 AND ratio <= 10.5
+        TRANSLATE shape BY (2, 4)
+    END_IF
+END_FOR
+
+FOR singleShape IN shapeBatch
+    finalMeasure = DISTANCE(p1, p4) * 3 + PERIMETER(singleShape)
+    OUTPUT finalMeasure
+END_FOR

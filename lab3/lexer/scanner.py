@@ -2,8 +2,8 @@ import re
 from fa import is_identifier, is_integer_constant, is_real_constant
 import main as main
 
-KEYWORDS = {"IF", "INPUT", "OUTPUT", "DISTANCE", "POINT", "LINE", "TRIANGLE", "RECTANGLE", "CIRCLE", "END_IF", "END_FOR", "TRANSLATE", "BY", "ROTATE", "SCALE", "AREA", "PERIMETER", "ELSE", "->"}
-OPERATORS = {"+", "-", "*", "/", "=", "==", "AND", "OR", "<=", "<", ">=", ">"}
+KEYWORDS = {"IF", "FOR", "IN", "INPUT", "OUTPUT", "DISTANCE", "POINT", "LINE", "TRIANGLE", "RECTANGLE", "CIRCLE", "END_IF", "END_FOR", "TRANSLATE", "BY", "ROTATE", "SCALE", "AREA", "PERIMETER", "ELSE", "NOT", "AND", "OR", "->"}
+OPERATORS = {"+", "-", "*", "/", "=", "==", "!=", "AND", "OR", "<=", "<", ">=", ">"}
 SEPARATORS = {"(", ")", ",", ";", "[", "]"}
 
 def classify(token):
@@ -34,7 +34,7 @@ TOKEN_PATTERN = re.compile(
     r'(?P<STRING>"[^"]*")'
     # r'|(?P<REAL>-?[0-9]+\.[0-9]+)'
     # r'|(?P<INTEGER>-?[0-9]+)'
-    r'|(?P<OPERATOR>==|<=|>=|->|[+*/=<>])'
+    r'|(?P<OPERATOR>==|!=|<=|>=|->|[+*/=<>])'
     r'|(?P<SEPARATOR>[(),;\[\]])'
     r'|(?P<KEYWORD>\b(?:IF|FOR|INPUT|OUTPUT|DISTANCE|POINT|LINE|TRIANGLE|RECTANGLE|CIRCLE|AREA|PERIMETER|TRANSLATE|SCALE|ROTATE|BY|ELSE|->|END_IF|END_FOR)\b)'
     # r'|(?P<ELSE>-?[a-zA-Z0-9]+)'
@@ -64,7 +64,7 @@ def tokenize_line(line):
 
 def scan():
     pif = []
-    with open("program1.txt") as f:
+    with open("long_program.txt") as f:
         line = f.readline()
         while line:
             tokens = tokenize_line(line)
